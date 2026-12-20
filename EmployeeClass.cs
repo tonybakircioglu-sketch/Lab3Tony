@@ -23,8 +23,6 @@ namespace Lab3Tony
         }
 
 
-
-
         public static void searchForTeacher() // Search for Teacher 
         {
             using var context = new Lab2Version2DBContext();
