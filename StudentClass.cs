@@ -1,9 +1,6 @@
 ﻿using Lab3Tony.Data;
 using Lab3Tony.Models;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 
 namespace Lab3Tony
 {
@@ -87,12 +84,17 @@ namespace Lab3Tony
 
             Console.WriteLine("Eleven har sparats.");
         }
-        
+
 
 
         public static void SearchStudentOrderByClass() // GET STUDENTS FROM SPECIFIC CLASS
         {
             using var context = new Lab2Version2DBContext();
+            var classNames = context.Classes.ToList(); // visa klasser
+            foreach (var Class in classNames)
+            {
+                Console.WriteLine(Class.ClassName);
+            }
 
             Console.WriteLine("Ange klass");
 
@@ -106,14 +108,16 @@ namespace Lab3Tony
                 Console.WriteLine($"Elev:\nFörnamn: {student.FirstName}.\nEfternamn: {student.LastName}.\n\n");
             }
         }
-                    public static void StudentOrderBy() //student order by
+        public static void StudentOrderBy() //student order by
         {
 
             using var context = new Lab2Version2DBContext();
 
             Console.WriteLine(
-                "1: Sortera efter förnamn:\n" +
-                "2. Sortera efter efternamn:");
+                "1: Sortera efter förnamn( Stigande ordning):\n" +
+                "2. Sortera efter efternamn( Stigande ordning):\n" +
+                "3: Sortera efter förnamn(Fallande ordning):\n" +
+                "4. Sortera efter efternamn (Fallande ordning):\n");
 
             var studentsByFirstName = context.Students            // GET ALL STUDENTS ORDERBY FIRSTNAME
                 .OrderBy(s => s.FirstName)
@@ -123,24 +127,49 @@ namespace Lab3Tony
                 .OrderBy(s => s.LastName)
                 .ToList();
 
+            var studentsByFirstNameDescending = context.Students            // GET ALL STUDENTS ORDERBY FIRSTNAME Descending
+                .OrderByDescending(s => s.FirstName)
+                .ToList();
+
+            var studentsByLastNameDescending = context.Students             // GET ALL STUDENTS ORDERBY LASTNAME Descending
+                .OrderByDescending(s => s.LastName)
+                .ToList();
+
             int.TryParse(Console.ReadLine(), out int userChoice);
-            if (userChoice == 1)
+
+            switch (userChoice)
             {
-                foreach (var student in studentsByFirstName)
-                {
-                    Console.WriteLine($"Elev:\nFörnamn: {student.FirstName}.\nEfternamn: {student.LastName}.\n\n");
-                }
+                case 1:
+                    foreach (var student in studentsByFirstName)
+                    {
+                        Console.WriteLine($"Elev:\nFörnamn: {student.FirstName}.\nEfternamn: {student.LastName}.\n\n");
+                    }
+                    break;
+                case 2:
+                    foreach (var student in studentsByLastName)
+                    {
+                        Console.WriteLine($"Elev:\nEfternamn: {student.LastName}\nFörnamn: {student.FirstName}..\n\n");
+                    }
+                    break;
+                case 3:
+                    foreach (var student in studentsByFirstNameDescending)
+                    {
+                        Console.WriteLine($"Elev:\nFörnamn: {student.FirstName}.\nEfternamn: {student.LastName}.\n\n");
+                    }
+                    break;
+                case 4:
+                    foreach (var student in studentsByLastNameDescending)
+                    {
+                        Console.WriteLine($"Elev:\nEfternamn: {student.LastName}\nFörnamn: {student.FirstName}..\n\n");
+                    }
+                    break;
+
             }
-            else
-            {
-                foreach (var student in studentsByLastName)
-                {
-                    Console.WriteLine($"Elev:\nEfternamn: {student.LastName}\nFörnamn: {student.FirstName}..\n\n");
-                }
+           
             }
         }
 
 
     }
-}
+
 
