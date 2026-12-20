@@ -4,172 +4,304 @@ using System.Globalization;
 
 namespace Lab3Tony
 {
-    public class StudentClass
+    using System;
+    using System.Globalization;
+    using System.Linq;
+
+    namespace Lab3Tony
     {
-        public static void AddStudents() // ADD STUDENTS 
+        public static class StudentClass
         {
-            using var context = new Lab2Version2DBContext();
-
-            Console.WriteLine("Lägg till elever :");
-            Console.Clear();
-
-            Console.WriteLine("Ange förnamn:");
-            var firstName = Console.ReadLine();
-            Console.Clear();
-
-            Console.WriteLine("Ange efternamn:");
-            var lastName = Console.ReadLine();
-            Console.Clear();
-
-            string personNum;
-            while (true)
+            public static void ShowClassList()
             {
-                Console.WriteLine("Ange personnummer (12 siffror):");
-                var input = Console.ReadLine();
-                var containsOnlyDigits = input != null && input.Length == 12;
+                using var context = new Lab2Version2DBContext();
 
-                if (containsOnlyDigits)
+                var classes = context.Classes
+                    .OrderBy(c => c.ClassName)
+                    .ToList();
+
+                if (classes.Count == 0)
                 {
-                    foreach (var character in input)
-                    {
-                        if (character < '0' || character > '9')
-                        {
-                            containsOnlyDigits = false;
-                            break;
-                        }
-                    }
+                    Console.WriteLine("Det finns inga klasser.");
+                    return;
                 }
 
-                if (input != null && containsOnlyDigits && DateTime.TryParseExact(
-                    input.Substring(0, 8),
-                    "yyyyMMdd",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var birthDate) && birthDate.Year <= 2019)
+                for (int i = 0; i < classes.Count; i++)
                 {
+                    Console.WriteLine($"{i + 1}. {classes[i].ClassName}");
+
+                }
+            }
+
+            public static void StudentOrderBy()
+            {
+                using var context = new Lab2Version2DBContext();
+
+                while (true)
+                {
+                    Console.WriteLine(
+                        "\nSortera elever:\n" +
+                        "1. Förnamn, stigande\n" +
+                        "2. Efternamn, stigande\n" +
+                        "3. Förnamn, fallande\n" +
+                        "4. Efternamn, fallande\n" +
+                        "0. Tillbaka");
+
+                    Console.Write("Välj: ");
+                    if (!int.TryParse(Console.ReadLine(), out int choice))
+                    {
+                        Console.WriteLine("Skriv ett nummer från 0 till 4.");
+                        continue;
+                    }
+
+                    if (choice == 0)
+                        return;
+
+                    switch (choice)
+                    {
+                        case 1:
+                            PrintStudents(context.Students
+                                .OrderBy(s => s.FirstName)
+                                .ThenBy(s => s.LastName)
+                                .ToList());
+                            break;
+
+                        case 2:
+                            PrintStudents(context.Students
+                                .OrderBy(s => s.LastName)
+                                .ThenBy(s => s.FirstName)
+                                .ToList());
+                            break;
+
+                        case 3:
+                            PrintStudents(context.Students
+                                .OrderByDescending(s => s.FirstName)
+                                .ThenByDescending(s => s.LastName)
+                                .ToList());
+                            break;
+
+                        case 4:
+                            PrintStudents(context.Students
+                                .OrderByDescending(s => s.LastName)
+                                .ThenByDescending(s => s.FirstName)
+                                .ToList());
+                            break;
+
+                        default:
+                            Console.WriteLine("Ogiltigt menyval.");
+                            break;
+
+                    }
+                }
+            }
+
+            public static void SearchStudentOrderByClass()
+            {
+                using var context = new Lab2Version2DBContext();
+
+                var classes = context.Classes
+                    .OrderBy(c => c.ClassName)
+                    .ToList();
+
+                if (classes.Count == 0)
+                {
+                    Console.WriteLine("Det finns inga klasser.");
+                    return;
+                }
+
+                while (true)
+                {
+                    Console.WriteLine("\nVälj klass, eller skriv 0 för att gå tillbaka:");
+
+                    for (int i = 0; i < classes.Count; i++)
+                    {
+                        Console.WriteLine($"{i + 1}. {classes[i].ClassName}");
+                    }
+                    if (!int.TryParse(Console.ReadLine(), out int choice))
+                    {
+                        Console.WriteLine("Skriv ett av klassnumren som visas.");
+                        continue;
+                    }
+
+                    if (choice == 0)
+                        return;
+
+                    if (choice < 1 || choice > classes.Count)
+                    {
+                        Console.WriteLine("Det klassnumret finns inte. Försök igen.");
+                        continue;
+                    }
+                    Console.Clear();
+
+                    var selectedClass = classes[choice - 1];
+
+                    var students = context.Students
+                        .Where(s => s.ClassId == selectedClass.Id)
+                        .OrderBy(s => s.LastName)
+                        .ThenBy(s => s.FirstName)
+                        .ToList();
+
+                    Console.WriteLine($"\nElever i klass {selectedClass.ClassName}:");
+                    PrintStudents(students);
+                    
+                    return;
+                }
+            }
+
+            public static void AddStudents()
+            {
+                using var context = new Lab2Version2DBContext();
+
+                string? firstName = ReadRequiredText("Förnamn");
+                if (firstName == null)
+                    return;
+
+                string? lastName = ReadRequiredText("Efternamn");
+                if (lastName == null)
+                    return;
+
+                string personNum;
+
+                while (true)
+                {
+                    Console.WriteLine(
+                        "Ange personnummer med 12 siffror, eller skriv AVBRYT:");
+
+                    string? input = Console.ReadLine()?.Trim();
+
+                    if (IsCancel(input))
+                        return;
+
+                    bool isValidPersonNum =
+                        input != null &&
+                        input.Length == 12 &&
+                        input.All(c => c >= '0' && c <= '9') &&
+                        DateTime.TryParseExact(
+                            input.Substring(0, 8),
+                            "yyyyMMdd",
+                            CultureInfo.InvariantCulture,
+                            DateTimeStyles.None,
+                            out _);
+
+                    if (!isValidPersonNum)
+                    {
+                        Console.WriteLine(
+                            "Personnumret ska ha 12 siffror och ett giltigt födelsedatum.");
+                        continue;
+                    }
+
+                    if (context.Students.Any(s => s.PersonNum == input))
+                    {
+                        Console.WriteLine("Det personnumret finns redan.");
+                        continue;
+                    }
+
                     personNum = input;
                     break;
                 }
+                Console.Clear();
 
-                Console.WriteLine("Ogiltigt personnummer. Ange 12 siffror med ett giltigt födelsedatum från 2019 eller tidigare.");
-            }
-            Console.Clear();
+                var classes = context.Classes
+                    .OrderBy(c => c.ClassName)
+                    .ToList();
 
-            int? classId = null;
-
-            while (classId == null)
-            {
-                Console.WriteLine("Ange klass, till exempel 1A:");
-                Console.WriteLine("Klasser:\n1A\n1B\n2A\n2B\n3A\n3B\n4A\n4B");
-
-                string className = Console.ReadLine()?.Trim() ?? "";
-                classId = ClassNameSearch.GetId(context, className);
-
-                if (classId == null)
+                if (classes.Count == 0)
                 {
-                    Console.WriteLine("Klassen finns inte. Försök igen.\n");
+                    Console.WriteLine("Det finns inga klasser att välja.");
+                    Console.Clear();
+                    return;
+                }
+
+                int selectedClassId;
+
+                while (true)
+                {
+                    Console.WriteLine("\nVälj klass, eller skriv 0 för att avbryta:");
+
+                    for (int i = 0; i < classes.Count; i++)
+                    {
+                        Console.WriteLine($"{i + 1}. {classes[i].ClassName}");
+                    }
+
+                    if (!int.TryParse(Console.ReadLine(), out int choice))
+                    {
+                        Console.WriteLine("Skriv ett av klassnumren som visas.");
+                        continue;
+                    }
+
+                    if (choice == 0)
+                        return;
+
+                    if (choice < 1 || choice > classes.Count)
+                    {
+                        Console.WriteLine("Det klassnumret finns inte. Försök igen.");
+                        continue;
+                    }
+
+                    selectedClassId = classes[choice - 1].Id;
+                    break;
+                }
+
+                var newStudent = new Student
+                {
+                    FirstName = firstName,
+                    LastName = lastName,
+                    PersonNum = personNum,
+                    ClassId = selectedClassId
+                };
+
+                context.Students.Add(newStudent);
+                context.SaveChanges();
+
+                Console.WriteLine("Eleven har sparats.");
+            }
+
+            private static string? ReadRequiredText(string label)
+            {
+                while (true)
+                {
+                    Console.WriteLine(
+                        $"Ange {label}, eller skriv AVBRYT för att gå tillbaka:");
+
+                    string? input = Console.ReadLine()?.Trim();
+
+                    if (IsCancel(input))
+                        return null;
+
+                    if (!string.IsNullOrWhiteSpace(input))
+                        return input;
+
+                    Console.WriteLine($"{label} får inte vara tomt.");
                 }
             }
 
-            var addStudent = new Student
+            private static bool IsCancel(string? input)
             {
-                FirstName = firstName,
-                LastName = lastName,
-                PersonNum = personNum,
-                ClassId = classId.Value
-            };
-
-            context.Students.Add(addStudent);
-            context.SaveChanges();
-
-            Console.WriteLine("Eleven har sparats.");
-        }
-
-
-
-        public static void SearchStudentOrderByClass() // GET STUDENTS FROM SPECIFIC CLASS
-        {
-            using var context = new Lab2Version2DBContext();
-            var classNames = context.Classes.ToList(); // visa klasser
-            foreach (var Class in classNames)
-            {
-                Console.WriteLine(Class.ClassName);
+                return string.Equals(
+                    input,
+                    "AVBRYT",
+                    StringComparison.OrdinalIgnoreCase);
             }
 
-            Console.WriteLine("Ange klass");
-
-            var userSortChoice = Console.ReadLine();
-
-            var students = context.Students
-                .Where(s => s.Class.ClassName == userSortChoice)
-                .ToList();
-            foreach (var student in students)
+            private static void PrintStudents(
+                System.Collections.Generic.IEnumerable<Student> students)
             {
-                Console.WriteLine($"Elev:\nFörnamn: {student.FirstName}.\nEfternamn: {student.LastName}.\n\n");
+                var studentList = students.ToList();
+
+                if (studentList.Count == 0)
+                {
+                    Console.WriteLine("Inga elever hittades.");
+                    return;
+                }
+
+                foreach (var student in studentList)
+                {
+                    Console.WriteLine(
+                        $"{student.LastName}, {student.FirstName}");
+                }
             }
         }
-        public static void StudentOrderBy() //student order by
-        {
-
-            using var context = new Lab2Version2DBContext();
-
-            Console.WriteLine(
-                "1: Sortera efter förnamn( Stigande ordning):\n" +
-                "2. Sortera efter efternamn( Stigande ordning):\n" +
-                "3: Sortera efter förnamn(Fallande ordning):\n" +
-                "4. Sortera efter efternamn (Fallande ordning):\n");
-
-            var studentsByFirstName = context.Students            // GET ALL STUDENTS ORDERBY FIRSTNAME
-                .OrderBy(s => s.FirstName)
-                .ToList();
-
-            var studentsByLastName = context.Students             // GET ALL STUDENTS ORDERBY LASTNAME
-                .OrderBy(s => s.LastName)
-                .ToList();
-
-            var studentsByFirstNameDescending = context.Students            // GET ALL STUDENTS ORDERBY FIRSTNAME Descending
-                .OrderByDescending(s => s.FirstName)
-                .ToList();
-
-            var studentsByLastNameDescending = context.Students             // GET ALL STUDENTS ORDERBY LASTNAME Descending
-                .OrderByDescending(s => s.LastName)
-                .ToList();
-
-            int.TryParse(Console.ReadLine(), out int userChoice);
-
-            switch (userChoice)
-            {
-                case 1:
-                    foreach (var student in studentsByFirstName)
-                    {
-                        Console.WriteLine($"Elev:\nFörnamn: {student.FirstName}.\nEfternamn: {student.LastName}.\n\n");
-                    }
-                    break;
-                case 2:
-                    foreach (var student in studentsByLastName)
-                    {
-                        Console.WriteLine($"Elev:\nEfternamn: {student.LastName}\nFörnamn: {student.FirstName}..\n\n");
-                    }
-                    break;
-                case 3:
-                    foreach (var student in studentsByFirstNameDescending)
-                    {
-                        Console.WriteLine($"Elev:\nFörnamn: {student.FirstName}.\nEfternamn: {student.LastName}.\n\n");
-                    }
-                    break;
-                case 4:
-                    foreach (var student in studentsByLastNameDescending)
-                    {
-                        Console.WriteLine($"Elev:\nEfternamn: {student.LastName}\nFörnamn: {student.FirstName}..\n\n");
-                    }
-                    break;
-
-            }
-           
-            }
-        }
-
-
     }
+}
 
 

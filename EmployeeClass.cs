@@ -1,139 +1,213 @@
 ﻿using Lab3Tony.Data;
 using Lab3Tony.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Lab3Tony
 {
-    internal class EmployeeClass
-    {
-
-        public static void searchForStaff() // List all employees
+      public static class EmployeeClass
         {
-            using var context = new Lab2Version2DBContext();
-            var staff = context.Employees
-                .ToList();
-            foreach (var employee in staff)
+            public static void SearchStaffMenu()
             {
-                Console.WriteLine($"Personal:\n Roll: {employee.Roles}.\nFörnamn: {employee.FirstName}.\nEfternamn: {employee.LastName}.\n\n");
+                using var context = new Lab2Version2DBContext();
 
+                while (true)
+                {
+                    Console.WriteLine(
+                        "\nPersonalmeny:\n" +
+                        "1. Visa alla anställda\n" +
+                        "2. Visa lärare\n" +
+                        "3. Visa admin\n" +
+                        "0. Tillbaka");
+
+                    Console.Write("Välj: ");
+                    if (!int.TryParse(Console.ReadLine(), out int choice))
+                    {
+                        Console.WriteLine("Skriv ett nummer från 0 till 3.");
+                        continue;
+                    }
+
+                    switch (choice)
+                    {
+                        case 0:
+                            return;
+
+                        case 1:
+                            SearchForStaff();
+                            break;
+
+                        case 2:
+                            SearchForTeacher();
+                            break;
+
+                        case 3:
+                            SearchForAdmin();
+                            break;
+
+                        default:
+                            Console.WriteLine("Ogiltigt menyval.");
+                            break;
+                    }
+                }
             }
 
-        }
-
-
-        public static void searchForTeacher() // Search for Teacher 
-        {
-            using var context = new Lab2Version2DBContext();
-            var teacherSearch = context.Employees
-                 .Where(t => t.Roles.Any(r => r.JobTitle == "lärare"))
-                 .ToList();
-
-            foreach (var teacher in teacherSearch)
+            public static void SearchForStaff()
             {
-                Console.WriteLine($"Lärare:\nFörnamn: {teacher.FirstName}.\nEfternamn: {teacher.LastName}.\n\n");
+                using var context = new Lab2Version2DBContext();
 
-            }
-        }
+                var staff = context.Employees
+                    .Include(employee => employee.Roles)
+                    .OrderBy(employee => employee.LastName)
+                    .ThenBy(employee => employee.FirstName)
+                    .ToList();
 
+                if (staff.Count == 0)
+                {
+                    Console.WriteLine("Det finns ingen personal.");
+                    return;
+                }
 
+                foreach (var employee in staff)
+                {
+                    string roleNames = string.Join(
+                        ", ",
+                        employee.Roles.Select(role => role.JobTitle));
 
-
-        public static void searchForAdmin() // Search for admin
-        {
-            using var context = new Lab2Version2DBContext();
-            var AdminSearch = context.Employees
-                 .Where(t => t.Roles.Any(r => r.JobTitle == "Admin"))
-                 .ToList();
-
-            foreach (var teacher in AdminSearch)
-            {
-                Console.WriteLine($"Admin:\nFörnamn: {teacher.FirstName}.\nEfternamn: {teacher.LastName}.\n\n");
-
-            }
-        }
-
-
-
-
-        public static void AddStaff() // Add Staff 
-        {
-            using var context = new Lab2Version2DBContext();
-
-            Console.WriteLine("Lägg personal:");
-            Console.Clear();
-
-            Console.WriteLine("Ange förnamn:");
-            var firstName = Console.ReadLine();
-            Console.Clear();
-
-            Console.WriteLine("Ange efternamn:");
-            var lastName = Console.ReadLine();
-            Console.Clear();
-
-            Console.WriteLine("Ange roll:\n" +
-                "1.Lärare:\n" +
-                "2.Admin:\n" +
-                "3.Rektor\n" +
-                "4.Annat\n");
-            if (!int.TryParse(Console.ReadLine(), out int roleChoice))
-            {
-                return;
+                    Console.WriteLine(
+                        $"Roll: {roleNames}\n" +
+                        $"Namn: {employee.FirstName} {employee.LastName}\n");
+                }
             }
 
-            string? jobTitle = roleChoice switch
+            public static void SearchForTeacher()
             {
-                1 => "lärare",
-                2 => "Admin",
-                3 => "Rektor",
-                4 => "Annat",
-                _ => null
-            };
+                using var context = new Lab2Version2DBContext();
 
-            if (jobTitle is null)
-            {
-                return;
+                var teachers = context.Employees
+                    .Where(employee =>
+                        employee.Roles.Any(role => role.JobTitle == "Lärare"))
+                    .OrderBy(employee => employee.LastName)
+                    .ThenBy(employee => employee.FirstName)
+                    .ToList();
+
+                PrintEmployees(teachers);
             }
 
-            var role = context.Roles.FirstOrDefault(r => r.JobTitle == jobTitle)
-                ?? new Role { JobTitle = jobTitle };
-
-            var addStaff = new Employee
+            public static void SearchForAdmin()
             {
-                FirstName = firstName,
-                LastName = lastName,
-                Roles = new List<Role> { role }
-            };
+                using var context = new Lab2Version2DBContext();
 
-            context.Employees.Add(addStaff);
-            context.SaveChanges();
-        }
+                var admins = context.Employees
+                    .Where(employee =>
+                        employee.Roles.Any(role => role.JobTitle == "Admin"))
+                    .OrderBy(employee => employee.LastName)
+                    .ThenBy(employee => employee.FirstName)
+                    .ToList();
 
-        public static void searchstaffMenu()
-        {
-            Console.WriteLine(
-                "Menyval:\n" +
-                "1. Hämta alla Anställda:\n" +
-                "2. Hämta Lärare:\n" +
-                "3. Hämta Admin:\n");
-
-            int.TryParse(Console.ReadLine(), out int choice);
-            switch (choice)
-            {
-                case 1:
-                    EmployeeClass.searchForStaff();
-                    break;
-
-                case 2:
-                    EmployeeClass.searchForTeacher();
-                    break;
-
-                case 3:
-                    EmployeeClass.searchForAdmin();
-                    break;
+                PrintEmployees(admins);
             }
 
+            public static void AddStaff()
+            {
+                using var context = new Lab2Version2DBContext();
+
+                string? firstName = ReadRequiredText("förnamn");
+                if (firstName == null)
+                    return;
+
+                string? lastName = ReadRequiredText("efternamn");
+                if (lastName == null)
+                    return;
+
+                var roles = context.Roles
+                    .OrderBy(role => role.Id)
+                    .ToList();
+
+                if (roles.Count == 0)
+                {
+                    Console.WriteLine("Det finns inga roller i databasen.");
+                    return;
+                }
+
+                Console.WriteLine("\nVälj roll, eller skriv 0 för att avbryta:");
+
+                for (int i = 0; i < roles.Count; i++)
+                {
+                    Console.WriteLine($"{i + 1}. {roles[i].JobTitle}");
+                }
+
+                if (!int.TryParse(Console.ReadLine(), out int roleChoice))
+                {
+                    Console.WriteLine("Ogiltigt rollval.");
+                    return;
+                }
+
+                if (roleChoice == 0)
+                    return;
+
+                if (roleChoice < 1 || roleChoice > roles.Count)
+                {
+                    Console.WriteLine("Det rollnumret finns inte.");
+                    return;
+                }
+
+                var selectedRole = roles[roleChoice - 1];
+
+                var newEmployee = new Employee
+                {
+                    FirstName = firstName,
+                    LastName = lastName,
+                    Roles = new List<Role> { selectedRole }
+                };
+
+                context.Employees.Add(newEmployee);
+                context.SaveChanges();
+
+                Console.WriteLine("Personalen har sparats.");
+            }
+
+            private static string? ReadRequiredText(string label)
+            {
+                while (true)
+                {
+                    Console.WriteLine(
+                        $"Ange {label}, eller skriv AVBRYT för att gå tillbaka:");
+
+                    string? input = Console.ReadLine()?.Trim();
+
+                    if (string.Equals(
+                        input,
+                        "AVBRYT",
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        return null;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(input))
+                        return input;
+
+                    Console.WriteLine($"{label} får inte vara tomt.");
+                }
+            }
+
+            private static void PrintEmployees(
+                System.Collections.Generic.IEnumerable<Employee> employees)
+            {
+                var employeeList = employees.ToList();
+
+                if (employeeList.Count == 0)
+                {
+                    Console.WriteLine("Ingen personal hittades.");
+                    return;
+                }
+
+                foreach (var employee in employeeList)
+                {
+                    Console.WriteLine(
+                        $"{employee.FirstName} {employee.LastName}");
+                }
+            }
         }
     }
-}

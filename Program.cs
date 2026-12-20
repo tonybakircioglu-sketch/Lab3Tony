@@ -1,48 +1,69 @@
-﻿namespace Lab3Tony
+﻿using Lab3Tony.Lab3Tony;
+
+namespace Lab3Tony
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("---------Skolsystemet--------\n" +
-                "Menyval:\n" +
-                "1. Hämta alla studenter:\n" +
-                "2. Hämta alla studenter från en klass:\n" +
-                "3. Lägg till nya studenter:\n" +
-                "4. Hämta personal:\n" +
-                "5. Lägg till ny personal:");
-
-            int.TryParse(Console.ReadLine(), out int choice);
-
-            switch (choice)
+            while (true)
             {
-                case 1:
-                    StudentClass.StudentOrderBy();
-                    break;
+                Console.WriteLine(
+                    "\n--------- Skolsystemet ---------\n" +
+                    "1. Hämta alla studenter\n" +
+                    "2. Hämta studenter från en klass\n" +
+                    "3. Lägg till student\n" +
+                    "4. Hämta personal\n" +
+                    "5. Lägg till personal\n" +
+                    "0. Avsluta");
 
-                case 2:
-                    StudentClass.SearchStudentOrderByClass();
-                    break;
+                Console.Write("Välj: ");
 
-                case 3:
-                    StudentClass.AddStudents();
-                    break;
-                case 4:
-                    EmployeeClass.searchstaffMenu();
-                    break;
-                case 5:
-                    EmployeeClass.AddStaff();
-                    break;
+                if (!int.TryParse(Console.ReadLine(), out int choice))
+                {
+                    Console.WriteLine("Skriv ett nummer från 0 till 5.");
+                    continue;
+                }
 
-                default:
-                    Console.WriteLine("Ogiltigt menyval.");
-                    break;
+                switch (choice)
+                {
+                    case 0:
+                        Console.WriteLine("Programmet avslutas.");
+                        return;
+
+                    case 1:
+                        StudentClass.StudentOrderBy();
+                        break;
+
+                    case 2:
+                        StudentClass.SearchStudentOrderByClass();
+                        break;
+
+                    case 3:
+                        StudentClass.AddStudents();
+                        break;
+
+                    case 4:
+                        EmployeeClass.SearchStaffMenu();
+                        break;
+
+                    case 5:
+                        EmployeeClass.AddStaff();
+                        break;
+
+                    default:
+                        Console.WriteLine("Ogiltigt menyval.");
+                        break;
+                }
             }
         }
-
     }
-
 }
+
+
+
+
+
 
 
 
