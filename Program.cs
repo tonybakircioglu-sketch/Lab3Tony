@@ -16,6 +16,7 @@ namespace Lab3Tony
                     "4. Hämta personal\n" +
                     "5. Lägg till personal\n"+
                     "6. Se aktiva kurser\n"+
+                    "7. Se anställda per avdelning\n"+
                     "0. Avsluta");
 
                 Console.Write("Välj: ");
@@ -55,7 +56,9 @@ namespace Lab3Tony
                     case 6:
                         CourseClass.ShowActiveCourses();
                         break;
-
+                    case 7:
+                        DepartmentClass.CountStaffPerDepartment();
+                        break;
                     default:
                         Console.WriteLine("Ogiltigt menyval.");
                         break;
