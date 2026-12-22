@@ -289,6 +289,7 @@ namespace Lab3Tony
             private static void PrintStudents(
                 System.Collections.Generic.IEnumerable<Student> students)
             {
+
                 var studentList = students.ToList();
 
                 if (studentList.Count == 0)
@@ -296,13 +297,21 @@ namespace Lab3Tony
                     Console.WriteLine("Inga elever hittades.");
                     return;
                 }
-
                 foreach (var student in studentList)
                 {
                     Console.WriteLine(
                         $"{student.LastName}, {student.FirstName}");
+                    Console.WriteLine();
+                    Console.WriteLine("\nTryck Enter för att gå tillbaka till menyn.");
+                    Console.ReadLine();
+
+                    Console.Clear();
+                    return;
                 }
+
+                
             }
+
 
             public static void StudentOverview()
             {
@@ -316,9 +325,12 @@ namespace Lab3Tony
                         .ThenInclude(r => r.StudentGrades)
                             .ThenInclude(g => g.Grade)
                     .ToList();
-
+                Console.Clear();
                 foreach (var student in students)
                 {
+
+                    Console.WriteLine();
+
                     Console.WriteLine(
                         $"{student.FirstName} {student.LastName}, klass {student.Class.ClassName}");
 
@@ -345,10 +357,20 @@ namespace Lab3Tony
                             foreach (var grade in registration.StudentGrades)
                             {
                                 Console.WriteLine($"Betyg: {grade.Grade.GradeName}");
+
                             }
+                            
                         }
+                       
                     }
-                }
+                  
+               
+               }
+                Console.WriteLine("\nTryck Enter för att gå tillbaka till menyn.");
+                Console.ReadLine();
+
+                Console.Clear();
+                return;
             }
         }
     }
