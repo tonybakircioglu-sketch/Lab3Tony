@@ -300,16 +300,15 @@ namespace Lab3Tony
                 foreach (var student in studentList)
                 {
                     Console.WriteLine(
-                        $"{student.LastName}, {student.FirstName}");
-                    Console.WriteLine();
-                    Console.WriteLine("\nTryck Enter för att gå tillbaka till menyn.");
-                    Console.ReadLine();
+                        $"{student.LastName}, {student.FirstName}\n\n");
 
-                    Console.Clear();
-                    return;
                 }
 
-                
+                Console.WriteLine("\nTryck Enter för att gå tillbaka till menyn.");
+                Console.ReadLine();
+
+                Console.Clear();
+                return;
             }
 
 
