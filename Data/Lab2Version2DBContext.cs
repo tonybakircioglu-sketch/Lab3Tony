@@ -18,6 +18,10 @@ public partial class Lab2Version2DBContext : DbContext
 
     public virtual DbSet<Class> Classes { get; set; }
 
+    public virtual DbSet<CourseRegistration> CourseRegistrations { get; set; }
+
+    public virtual DbSet<Department> Departments { get; set; }
+
     public virtual DbSet<Employee> Employees { get; set; }
 
     public virtual DbSet<GradeScale> GradeScales { get; set; }
@@ -32,7 +36,7 @@ public partial class Lab2Version2DBContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=localhost;Database=Lab2Version2DB;Integrated Security=True;TrustServerCertificate=True;");
+        => optionsBuilder.UseSqlServer("Data Source=TONYBAKIRCIB8AC;Database=Lab2Version2DB;Integrated Security=True;TrustServerCertificate=True;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -51,6 +55,32 @@ public partial class Lab2Version2DBContext : DbContext
                 .HasConstraintName("FK_Class_Teacher_Employee");
         });
 
+        modelBuilder.Entity<CourseRegistration>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__CourseRe__3214EC07EDF8240A");
+
+            entity.ToTable("CourseRegistration");
+
+            entity.HasOne(d => d.Student).WithMany(p => p.CourseRegistrations)
+                .HasForeignKey(d => d.StudentId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_CourseRegistration_Student");
+
+            entity.HasOne(d => d.Subject).WithMany(p => p.CourseRegistrations)
+                .HasForeignKey(d => d.SubjectId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_CourseRegistration_Subject");
+        });
+
+        modelBuilder.Entity<Department>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Departme__3214EC0752931238");
+
+            entity.ToTable("Department");
+
+            entity.Property(e => e.DepartmentName).HasMaxLength(50);
+        });
+
         modelBuilder.Entity<Employee>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Employee__3214EC27E0B81E30");
@@ -60,6 +90,12 @@ public partial class Lab2Version2DBContext : DbContext
             entity.Property(e => e.Id).HasColumnName("ID");
             entity.Property(e => e.FirstName).HasMaxLength(20);
             entity.Property(e => e.LastName).HasMaxLength(20);
+            entity.Property(e => e.MonthlySalary).HasColumnType("decimal(10, 2)");
+
+            entity.HasOne(d => d.Department).WithMany(p => p.Employees)
+                .HasForeignKey(d => d.DepartmentId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Employee_Department");
 
             entity.HasMany(d => d.Roles).WithMany(p => p.Employees)
                 .UsingEntity<Dictionary<string, object>>(
@@ -129,20 +165,15 @@ public partial class Lab2Version2DBContext : DbContext
 
             entity.Property(e => e.Id).HasColumnName("ID");
 
+            entity.HasOne(d => d.CourseRegistration).WithMany(p => p.StudentGrades)
+                .HasForeignKey(d => d.CourseRegistrationId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_StudentGrade_CourseRegistration");
+
             entity.HasOne(d => d.Grade).WithMany(p => p.StudentGrades)
                 .HasForeignKey(d => d.GradeId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_StudentGrade_GradeScale");
-
-            entity.HasOne(d => d.Student).WithMany(p => p.StudentGrades)
-                .HasForeignKey(d => d.StudentId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_StudentGrade_Student");
-
-            entity.HasOne(d => d.Subject).WithMany(p => p.StudentGrades)
-                .HasForeignKey(d => d.SubjectId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_StudentGrade_Subject");
 
             entity.HasOne(d => d.TeacherEmployee).WithMany(p => p.StudentGrades)
                 .HasForeignKey(d => d.TeacherEmployeeId)
@@ -159,6 +190,7 @@ public partial class Lab2Version2DBContext : DbContext
             entity.HasIndex(e => e.SubjectName, "UQ__Subject__4C5A7D55E47986C5").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("ID");
+            entity.Property(e => e.IsActive).HasDefaultValue(true, "DF_Subject_IsActive");
             entity.Property(e => e.SubjectName).HasMaxLength(30);
         });
 

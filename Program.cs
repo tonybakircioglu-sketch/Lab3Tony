@@ -14,7 +14,8 @@ namespace Lab3Tony
                     "2. Hämta studenter från en klass\n" +
                     "3. Lägg till student\n" +
                     "4. Hämta personal\n" +
-                    "5. Lägg till personal\n" +
+                    "5. Lägg till personal\n"+
+                    "6. Se aktiva kurser\n"+
                     "0. Avsluta");
 
                 Console.Write("Välj: ");
@@ -49,6 +50,10 @@ namespace Lab3Tony
 
                     case 5:
                         EmployeeClass.AddStaff();
+                        break;
+
+                    case 6:
+                        CourseClass.ShowActiveCourses();
                         break;
 
                     default:
