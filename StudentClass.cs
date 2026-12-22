@@ -4,6 +4,9 @@ using System.Globalization;
 
 namespace Lab3Tony
 {
+    using Azure.Core;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.IdentityModel.Tokens;
     using System;
     using System.Globalization;
     using System.Linq;
@@ -143,7 +146,7 @@ namespace Lab3Tony
 
                     Console.WriteLine($"\nElever i klass {selectedClass.ClassName}:");
                     PrintStudents(students);
-                    
+
                     return;
                 }
             }
@@ -301,7 +304,52 @@ namespace Lab3Tony
                 }
             }
 
+            public static void StudentOverview()
+            {
+                using var context = new Lab2Version2DBContext();
 
+                var students = context.Students
+                    .Include(s => s.Class)
+                    .Include(s => s.CourseRegistrations)
+                        .ThenInclude(r => r.Subject)
+                    .Include(s => s.CourseRegistrations)
+                        .ThenInclude(r => r.StudentGrades)
+                            .ThenInclude(g => g.Grade)
+                    .ToList();
+
+                foreach (var student in students)
+                {
+                    Console.WriteLine(
+                        $"{student.FirstName} {student.LastName}, klass {student.Class.ClassName}");
+
+                    if (!student.CourseRegistrations.Any())
+                    {
+                        Console.WriteLine("Inga kursregistreringar.");
+                    }
+                    foreach (var registration in student.CourseRegistrations)
+                    {
+                        Console.WriteLine($"Kurs: {registration.Subject.SubjectName}");
+
+                        string status = registration.IsCompleted
+                            ? "Avslutad"
+                            : "Pågående";
+
+                        Console.WriteLine($"Status: {status}");
+
+                        if (!registration.StudentGrades.Any())
+                        {
+                            Console.WriteLine("Betyg: Inget betyg ännu");
+                        }
+                        else
+                        {
+                            foreach (var grade in registration.StudentGrades)
+                            {
+                                Console.WriteLine($"Betyg: {grade.Grade.GradeName}");
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
