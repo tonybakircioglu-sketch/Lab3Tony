@@ -18,6 +18,7 @@ namespace Lab3Tony
                     "6. Se aktiva kurser\n"+
                     "7. Se anställda per avdelning\n" +
                     "8. Se studentöversikt\n"+
+                    "9. Sätt betyg \n"+
                     "0. Avsluta");
 
                 Console.Write("Välj: ");
@@ -63,6 +64,9 @@ namespace Lab3Tony
                     case 8:
                         StudentClass.StudentOverview();
                             break;
+                    case 9:
+                        GradeClass.SetGrade();
+                        break;
                     default:
                         Console.WriteLine("Ogiltigt menyval.");
                         break;
