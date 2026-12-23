@@ -111,6 +111,7 @@ namespace Lab3Tony
 
             public static void AddStaff()
             {
+            
                 using var context = new Lab2Version2DBContext();
 
                 string? firstName = ReadRequiredText("förnamn");
@@ -121,6 +122,46 @@ namespace Lab3Tony
                 if (lastName == null)
                     return;
 
+                // Hämta avdelningarna och visa dem som en numrerad lista
+                var departments = context.Departments
+                    .OrderBy(department => department.DepartmentName)
+                    .ToList();
+
+                if (departments.Count == 0)
+                {
+                    Console.WriteLine("Det finns inga avdelningar i databasen.");
+                    return;
+                }
+
+                Console.WriteLine("\nVälj avdelning, eller skriv 0 för att avbryta:");
+
+                for (int i = 0; i < departments.Count; i++)
+                {
+                    Console.WriteLine($"{i + 1}. {departments[i].DepartmentName}");
+                }
+
+                Department selectedDepartment;
+
+                while (true)
+                {
+                    Console.Write("Avdelningsnummer: ");
+                    string? input = Console.ReadLine();
+
+                    if (input?.Trim() == "0")
+                        return;
+
+                    if (int.TryParse(input, out int departmentChoice) &&
+                        departmentChoice >= 1 &&
+                        departmentChoice <= departments.Count)
+                    {
+                        selectedDepartment = departments[departmentChoice - 1];
+                        break;
+                    }
+
+                    Console.WriteLine("Ogiltigt val. Försök igen.");
+                }
+
+                // Hämta rollerna och visa dem som en numrerad lista
                 var roles = context.Roles
                     .OrderBy(role => role.Id)
                     .ToList();
@@ -138,34 +179,78 @@ namespace Lab3Tony
                     Console.WriteLine($"{i + 1}. {roles[i].JobTitle}");
                 }
 
-                if (!int.TryParse(Console.ReadLine(), out int roleChoice))
+                Role selectedRole;
+
+                while (true)
                 {
-                    Console.WriteLine("Ogiltigt rollval.");
-                    return;
+                    Console.Write("Rollnummer: ");
+                    string? input = Console.ReadLine();
+
+                    if (input?.Trim() == "0")
+                        return;
+
+                    if (int.TryParse(input, out int roleChoice) &&
+                        roleChoice >= 1 &&
+                        roleChoice <= roles.Count)
+                    {
+                        selectedRole = roles[roleChoice - 1];
+                        break;
+                    }
+
+                    Console.WriteLine("Ogiltigt val. Försök igen.");
                 }
 
-                if (roleChoice == 0)
-                    return;
+                // Läs anställningsdatum
+                DateOnly hireDate;
 
-                if (roleChoice < 1 || roleChoice > roles.Count)
+                while (true)
                 {
-                    Console.WriteLine("Det rollnumret finns inte.");
-                    return;
+                    Console.Write("Ange anställningsdatum (ÅÅÅÅ-MM-DD), eller skriv AVBRYT: ");
+                    string? input = Console.ReadLine()?.Trim();
+
+                    if (string.Equals(input, "AVBRYT", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (DateOnly.TryParse(input, out hireDate))
+                        break;
+
+                    Console.WriteLine("Datumet gick inte att läsa. Exempel: 2025-08-15.");
                 }
 
-                var selectedRole = roles[roleChoice - 1];
+                // Läs månadslön
+                decimal monthlySalary;
+
+                while (true)
+                {
+                    Console.Write("Ange månadslön, eller skriv AVBRYT: ");
+                    string? input = Console.ReadLine()?.Trim();
+
+                    if (string.Equals(input, "AVBRYT", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (decimal.TryParse(input, out monthlySalary) && monthlySalary >= 0)
+                        break;
+
+                    Console.WriteLine("Ange en giltig lön som är 0 eller högre.");
+                }
 
                 var newEmployee = new Employee
                 {
                     FirstName = firstName,
                     LastName = lastName,
+                    DepartmentId = selectedDepartment.Id,
+                    HireDate = hireDate,
+                    MonthlySalary = monthlySalary,
                     Roles = new List<Role> { selectedRole }
                 };
 
                 context.Employees.Add(newEmployee);
                 context.SaveChanges();
 
-                Console.WriteLine("Personalen har sparats.");
+                Console.WriteLine(
+                    $"Personalen har sparats: {firstName} {lastName}, " +
+                    $"{selectedDepartment.DepartmentName}, " +
+                    $"lön {monthlySalary}.");
             }
 
             private static string? ReadRequiredText(string label)

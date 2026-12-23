@@ -25,7 +25,7 @@ namespace Lab3Tony
 
                 if (!int.TryParse(Console.ReadLine(), out int choice))
                 {
-                    Console.WriteLine("Skriv ett nummer från 0 till 5.");
+                    Console.WriteLine("Skriv ett nummer från 0 till 9.");
                     continue;
                 }
 
