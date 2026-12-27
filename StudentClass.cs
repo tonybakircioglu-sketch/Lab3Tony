@@ -4,6 +4,9 @@ using System.Globalization;
 
 namespace Lab3Tony
 {
+    using Azure.Core;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.IdentityModel.Tokens;
     using System;
     using System.Globalization;
     using System.Linq;
@@ -31,12 +34,13 @@ namespace Lab3Tony
                     Console.WriteLine($"{i + 1}. {classes[i].ClassName}");
 
                 }
+                
             }
 
             public static void StudentOrderBy()
             {
                 using var context = new Lab2Version2DBContext();
-
+                Console.Clear();
                 while (true)
                 {
                     Console.WriteLine(
@@ -53,13 +57,14 @@ namespace Lab3Tony
                         Console.WriteLine("Skriv ett nummer från 0 till 4.");
                         continue;
                     }
-
                     if (choice == 0)
                         return;
 
                     switch (choice)
                     {
                         case 1:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             PrintStudents(context.Students
                                 .OrderBy(s => s.FirstName)
                                 .ThenBy(s => s.LastName)
@@ -67,6 +72,8 @@ namespace Lab3Tony
                             break;
 
                         case 2:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             PrintStudents(context.Students
                                 .OrderBy(s => s.LastName)
                                 .ThenBy(s => s.FirstName)
@@ -74,6 +81,8 @@ namespace Lab3Tony
                             break;
 
                         case 3:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             PrintStudents(context.Students
                                 .OrderByDescending(s => s.FirstName)
                                 .ThenByDescending(s => s.LastName)
@@ -81,6 +90,8 @@ namespace Lab3Tony
                             break;
 
                         case 4:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             PrintStudents(context.Students
                                 .OrderByDescending(s => s.LastName)
                                 .ThenByDescending(s => s.FirstName)
@@ -88,10 +99,13 @@ namespace Lab3Tony
                             break;
 
                         default:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             Console.WriteLine("Ogiltigt menyval.");
                             break;
 
                     }
+
                 }
             }
 
@@ -143,7 +157,7 @@ namespace Lab3Tony
 
                     Console.WriteLine($"\nElever i klass {selectedClass.ClassName}:");
                     PrintStudents(students);
-                    
+
                     return;
                 }
             }
@@ -152,16 +166,18 @@ namespace Lab3Tony
             {
                 using var context = new Lab2Version2DBContext();
 
+                Console.Clear();
                 string? firstName = ReadRequiredText("Förnamn");
                 if (firstName == null)
                     return;
 
+                Console.Clear();
                 string? lastName = ReadRequiredText("Efternamn");
                 if (lastName == null)
                     return;
 
+                Console.Clear();
                 string personNum;
-
                 while (true)
                 {
                     Console.WriteLine(
@@ -286,6 +302,7 @@ namespace Lab3Tony
             private static void PrintStudents(
                 System.Collections.Generic.IEnumerable<Student> students)
             {
+
                 var studentList = students.ToList();
 
                 if (studentList.Count == 0)
@@ -293,12 +310,79 @@ namespace Lab3Tony
                     Console.WriteLine("Inga elever hittades.");
                     return;
                 }
-
                 foreach (var student in studentList)
                 {
                     Console.WriteLine(
-                        $"{student.LastName}, {student.FirstName}");
+                        $"{student.LastName}, {student.FirstName}\n\n");
+
                 }
+
+                Console.WriteLine("\nTryck Enter för att gå tillbaka till menyn.");
+                Console.ReadLine();
+
+                Console.Clear();
+                return;
+            }
+
+
+            public static void StudentOverview()
+            {
+                using var context = new Lab2Version2DBContext();
+
+                var students = context.Students
+                    .Include(s => s.Class)
+                    .Include(s => s.CourseRegistrations)
+                        .ThenInclude(r => r.Subject)
+                    .Include(s => s.CourseRegistrations)
+                        .ThenInclude(r => r.StudentGrades)
+                            .ThenInclude(g => g.Grade)
+                    .ToList();
+                Console.Clear();
+                foreach (var student in students)
+                {
+
+                    Console.WriteLine();
+
+                    Console.WriteLine(
+                        $"{student.FirstName} {student.LastName}, klass {student.Class.ClassName}");
+
+                    if (!student.CourseRegistrations.Any())
+                    {
+                        Console.WriteLine("Inga kursregistreringar.");
+                    }
+                    foreach (var registration in student.CourseRegistrations)
+                    {
+                        Console.WriteLine($"Kurs: {registration.Subject.SubjectName}");
+
+                        string status = registration.IsCompleted
+                            ? "Avslutad"
+                            : "Pågående";
+
+                        Console.WriteLine($"Status: {status}");
+
+                        if (!registration.StudentGrades.Any())
+                        {
+                            Console.WriteLine("Betyg: Inget betyg ännu");
+                        }
+                        else
+                        {
+                            foreach (var grade in registration.StudentGrades)
+                            {
+                                Console.WriteLine($"Betyg: {grade.Grade.GradeName}");
+
+                            }
+                            
+                        }
+                       
+                    }
+                  
+               
+               }
+                Console.WriteLine("\nTryck Enter för att gå tillbaka till menyn.");
+                Console.ReadLine();
+
+                Console.Clear();
+                return;
             }
         }
     }
