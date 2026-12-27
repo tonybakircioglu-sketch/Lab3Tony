@@ -1,4 +1,4 @@
-﻿using Lab3Tony.Lab3Tony;
+﻿using Lab3Tony;
 
 namespace Lab3Tony
 {
