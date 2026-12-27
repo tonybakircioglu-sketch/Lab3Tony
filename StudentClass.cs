@@ -11,8 +11,7 @@ namespace Lab3Tony
     using System.Globalization;
     using System.Linq;
 
-    namespace Lab3Tony
-    {
+    
         public static class StudentClass
         {
             public static void ShowClassList()
@@ -386,6 +385,6 @@ namespace Lab3Tony
             }
         }
     }
-}
+
 
 
