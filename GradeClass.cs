@@ -10,7 +10,7 @@ namespace Lab3Tony
         {
             using var context = new Lab2Version2DBContext();
 
-            //Visa aktiva kurser och studenter 
+            //Visa aktiva kurser utan betyg 
 
             var registrations = context.CourseRegistrations
     .Where(r => !r.IsCompleted && !r.StudentGrades.Any())
@@ -181,8 +181,7 @@ namespace Lab3Tony
                     $"Ett oväntat fel uppstod: {ex.Message}\n");
             }
 
-            Console.WriteLine("\nTryck enter för att avsluta:");
-            Console.ReadLine();
+            Console.WriteLine("\nTryck Enter för att gå tillbaka till menyn:"); Console.ReadLine();
             Console.Clear();
         }
     }

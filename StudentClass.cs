@@ -34,12 +34,13 @@ namespace Lab3Tony
                     Console.WriteLine($"{i + 1}. {classes[i].ClassName}");
 
                 }
+                
             }
 
             public static void StudentOrderBy()
             {
                 using var context = new Lab2Version2DBContext();
-
+                Console.Clear();
                 while (true)
                 {
                     Console.WriteLine(
@@ -56,13 +57,14 @@ namespace Lab3Tony
                         Console.WriteLine("Skriv ett nummer från 0 till 4.");
                         continue;
                     }
-
                     if (choice == 0)
                         return;
 
                     switch (choice)
                     {
                         case 1:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             PrintStudents(context.Students
                                 .OrderBy(s => s.FirstName)
                                 .ThenBy(s => s.LastName)
@@ -70,6 +72,8 @@ namespace Lab3Tony
                             break;
 
                         case 2:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             PrintStudents(context.Students
                                 .OrderBy(s => s.LastName)
                                 .ThenBy(s => s.FirstName)
@@ -77,6 +81,8 @@ namespace Lab3Tony
                             break;
 
                         case 3:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             PrintStudents(context.Students
                                 .OrderByDescending(s => s.FirstName)
                                 .ThenByDescending(s => s.LastName)
@@ -84,6 +90,8 @@ namespace Lab3Tony
                             break;
 
                         case 4:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             PrintStudents(context.Students
                                 .OrderByDescending(s => s.LastName)
                                 .ThenByDescending(s => s.FirstName)
@@ -91,10 +99,13 @@ namespace Lab3Tony
                             break;
 
                         default:
+                            Console.Clear();
+                            Console.WriteLine("Elever:\n");
                             Console.WriteLine("Ogiltigt menyval.");
                             break;
 
                     }
+
                 }
             }
 
@@ -155,16 +166,18 @@ namespace Lab3Tony
             {
                 using var context = new Lab2Version2DBContext();
 
+                Console.Clear();
                 string? firstName = ReadRequiredText("Förnamn");
                 if (firstName == null)
                     return;
 
+                Console.Clear();
                 string? lastName = ReadRequiredText("Efternamn");
                 if (lastName == null)
                     return;
 
+                Console.Clear();
                 string personNum;
-
                 while (true)
                 {
                     Console.WriteLine(

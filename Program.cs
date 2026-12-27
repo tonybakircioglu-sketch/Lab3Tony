@@ -32,39 +32,50 @@ namespace Lab3Tony
                 switch (choice)
                 {
                     case 0:
+                        Console.Clear();
                         Console.WriteLine("Programmet avslutas.");
                         return;
 
                     case 1:
+                        Console.Clear();
                         StudentClass.StudentOrderBy();
                         break;
 
                     case 2:
+                        Console.Clear();
                         StudentClass.SearchStudentOrderByClass();
                         break;
 
                     case 3:
+                        Console.Clear();
                         StudentClass.AddStudents();
                         break;
 
                     case 4:
+                        Console.Clear();
                         EmployeeClass.SearchStaffMenu();
                         break;
 
                     case 5:
+                        Console.Clear();
+
                         EmployeeClass.AddStaff();
                         break;
 
                     case 6:
+                        Console.Clear();
                         CourseClass.ShowActiveCourses();
                         break;
                     case 7:
+                        Console.Clear();
                         DepartmentClass.CountStaffPerDepartment();
                         break;
                     case 8:
+                        Console.Clear();
                         StudentClass.StudentOverview();
                             break;
                     case 9:
+                        Console.Clear();
                         GradeClass.SetGrade();
                         break;
                     default:

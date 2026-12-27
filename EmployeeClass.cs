@@ -9,7 +9,6 @@ namespace Lab3Tony
         public static void SearchStaffMenu()
         {
             using var context = new Lab2Version2DBContext();
-
             while (true)
             {
                 Console.WriteLine(
@@ -121,11 +120,8 @@ namespace Lab3Tony
 
             // Hämta avdelningarna och visa dem som en numrerad lista
             var departments = context.Departments
-               .OrderBy(department => department.DepartmentName)
-               .ToList()
-               .GroupBy(department => department.DepartmentName)
-               .Select(group => group.First())
-               .ToList();
+                .OrderBy(department => department.DepartmentName)
+                .ToList();
 
             if (departments.Count == 0)
             {
